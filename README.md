@@ -1,93 +1,232 @@
-# CPGRAMZ+
+CPGRAMS+ — Build What Moves India 2026
 
-CPGRAMZ+ is a Next.js (App Router) citizen grievance assistant connected to Supabase.
+> A modern citizen grievance management platform designed to make grievance submission, routing, tracking, and follow-up simpler and more transparent.
 
-## Stack
+**Hackathon:** Build What Moves India (BWMI) 2026  
+**Project:** CPGRAMS+  
+**Repository:** https://github.com/manavkalra07/cpgrams-plus-bwmi-2026
 
-- **Next.js 16** (App Router, `src/proxy.ts` middleware) + React 19 + TypeScript (strict)
-- **Tailwind CSS v4** via `@tailwindcss/postcss`
-- **Supabase** (`@supabase/ssr`) for authentication, Postgres storage, and object storage
+---
 
-## Environment variables
+## Overview
 
-Copy `.env.example` to `.env.local` and fill in real values. Never commit `.env.local`.
+CPGRAMS+ is a modernized grievance-management platform inspired by the needs of India's public grievance ecosystem.
 
-| Variable | Where used | Scope |
-| --- | --- | --- |
-| `NEXT_PUBLIC_SUPABASE_URL` | Browser + server | Public |
-| `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` | Browser + server | Public |
-| `SUPABASE_SERVICE_ROLE_KEY` | `/api/*` route handlers only | Server only - never expose to the client, never `NEXT_PUBLIC_*` |
+The goal is simple:
 
-## Setup
+**Make it easier for citizens to submit grievances, reach the appropriate authority, track progress, and stay informed throughout the process.**
 
-1. `npm install`
-2. Copy `.env.example` -> `.env.local` and add your Supabase values.
-3. Apply the SQL migrations in `supabase/migrations/` (Supabase SQL editor or `supabase db push`).
-   - `001_roles_assignments_notifications_evidence.sql` requires the `grievances` and `grievance_updates` tables.
-   - `002_profiles_trigger_rls.sql` auto-creates a `profiles` row for every new auth user (required by the
-     `notifications` / `grievance_evidence` / `grievance_assignments` foreign keys) and enables RLS on the core tables.
-4. Grant authority access by updating the authority officer's profile (there is no self-service role upgrade):
-   ```sql
-   update public.profiles
-   set role = 'authority', authority_id = '<authority-uuid>'
-   where id = '<auth-user-uuid>';
-   ```
+Instead of treating grievance submission as a single form submission, CPGRAMS+ focuses on the complete citizen journey — from filing a grievance to tracking its status and managing previously submitted complaints.
 
-## Authentication & password reset
+---
 
-- Sign-up, email confirmation, sign-in, and sign-out all use Supabase's managed email auth (`supabase.auth.*`). No custom auth system.
-- `/forgot-password` sends a **6-digit verification code** email via `resetPasswordForEmail()` and continues at
-  `/reset-password-otp?mode=recovery&email=...`. The link inside the same email still lands on `/reset-password`,
-  which is kept as a fallback.
-- `/reset-password-otp` serves two flows:
-  - **recovery** (no session, entered from `/forgot-password`): the code is verified with
-    `verifyOtp({ email, token, type: "recovery" })`, which establishes the verified password-reset session;
-    then `updateUser({ password })`, then `signOut()` and a redirect to `/login`. The password is **never**
-    changed before the code verifies, and the user is not left signed in afterwards.
-  - **reauthentication** (Dashboard -> Account -> Reset Password, signed-in): unchanged - a **6-digit OTP** is
-    sent by `supabase.auth.reauthenticate()` and verified server-side as the `nonce` of
-    `supabase.auth.updateUser({ password, nonce })`; the password is **never** changed unless that code is valid.
+## Problem
 
-### Note on the "Reset password" email template
+Citizens often face several difficulties when submitting and following up on public grievances:
 
-The Supabase hosted **Reset password** template may only render a `{{ .ConfirmationURL }}` link, and editing its
-source requires custom SMTP (the dashboard shows "Set up custom SMTP to edit templates"). If `{{ .Token }}` is
-not rendered, users will not see a 6-digit code in that email - in that case the link inside the email still
-works and lands on `/reset-password`. To show the code, add `{{ .Token }}` to the **Reset password** template
-(requires custom SMTP).
+- Uncertainty about which authority should receive a grievance
+- Complicated grievance-submission workflows
+- Limited visibility into grievance progress
+- Difficulty finding previously submitted grievances
+- Lack of timely updates and notifications
+- Poor user experience on traditional government-service interfaces
 
-The **Reauthentication** template includes `{{ .Token }}` in its default subject and body, so `reauthenticate()`
-emails a usable 6-digit code with **no** template edits. That flow requires the user to be signed in, which
-matches the dashboard entry point.
+CPGRAMS+ addresses these problems through a simpler and more structured digital experience.
 
-## Scripts
+---
 
-| Command | Purpose |
-| --- | --- |
-| `npm run dev` | Development server |
-| `npm run lint` | ESLint |
-| `npx tsc --noEmit` | TypeScript check |
-| `npm run build` | Production build |
-| `npm start` | Serve the production build |
+## Solution
 
-## Security model
+CPGRAMS+ provides a centralized interface where citizens can:
 
-- All data access goes through **server-side `/api/*` route handlers** that:
-  - verify the caller's session with `supabase.auth.getUser()`,
-  - derive identity from the session, never from request bodies,
-  - enforce role/authority ownership checks **on the server** before reading or writing,
-  - use `SUPABASE_SERVICE_ROLE_KEY` only after those checks.
-- The service-role key is never imported into client components, never placed in `NEXT_PUBLIC_*`, and never returned by an API.
-- Row Level Security is enabled for `profiles`, `grievances`, `grievance_updates`, `grievance_assignments`,
-  `notifications`, and `grievance_evidence` as defence-in-depth for any direct PostgREST access with the
-  publishable key.
+1. Create a grievance
+2. Describe the issue in natural language
+3. Provide the relevant location
+4. Get the grievance routed toward an appropriate authority
+5. Submit and receive a unique grievance ID
+6. Track submitted grievances
+7. Search and filter grievances
+8. Receive submission notifications
+9. View grievance status updates
+10. Delete grievances they own when required
 
-## Features
+---
 
-- Grievance submission through `POST /api/grievances`
-- Database-backed dashboard through `GET /api/grievances`
-- Deterministic keyword-based authority routing (`src/lib/grievances/`)
-- Timeline updates through `GET` / `POST /api/grievances/[id]/updates`
-- Evidence uploads (`pdf`, `jpeg`, `png`, <= 10 MB) via `POST /api/grievances/[id]/evidence`
-- Search and status filtering for live grievance records
-- Validation for malformed JSON, empty/oversized descriptions, invalid locations, grievance IDs, and file types
+## Key Features
+
+### 1. Grievance Submission
+
+Citizens can submit grievances through a structured interface containing:
+
+- Grievance description
+- Location
+- Additional draft/context information
+- Recommended authority
+
+Every grievance receives a unique public-facing grievance ID.
+
+Example:
+
+text
+CPG-2026-12345
+
+2. Smart Authority Routing
+CPGRAMS+ contains a server-side routing system that maps grievance information to an appropriate authority and category.
+The system supports:
+- Automatic rule-based routing
+- Authority selection from a controlled list
+- Category assignment
+- Authority validation on the server
+This prevents arbitrary client-side authority values from being directly stored.
+3. Grievance Tracking
+Citizens can view their previously submitted grievances and monitor their current status.
+Each grievance maintains information such as:
+- Grievance ID
+- Description
+- Category
+- Authority
+- Location
+- Status
+- Creation date
+- Updates
+4. Search & Filtering
+Users can quickly find grievances using:
+- Grievance ID
+- Description
+- Category
+- Authority
+- Status
+This becomes especially useful when a citizen has multiple active or historical grievances.
+5. Notifications
+After successful grievance submission, CPGRAMS+ creates a notification informing the citizen that their grievance has been submitted.
+The system is designed around event-based grievance updates so that additional notification types can be added later.
+6. Grievance Updates
+A grievance can maintain a timeline of status updates.
+For example:
+Submitted
+    ↓
+Under Review
+    ↓
+Assigned
+    ↓
+In Progress
+    ↓
+Resolved
+This creates a clearer record of the grievance lifecycle.
+7. Secure User Ownership
+Authenticated users can access their own grievances.
+The API verifies the logged-in user before:
+- Creating grievances
+- Fetching grievances
+- Deleting grievances
+Deletion also verifies ownership on the server before removing the grievance.
+8. Delete Grievance
+Users can delete their own grievances.
+Associated dependent records such as:
+- Evidence
+- Updates
+- Appeals
+- Assignments
+- Notifications
+are handled before deleting the main grievance record.
+Architecture
+                    ┌─────────────────────┐
+                    │      Citizen        │
+                    └──────────┬──────────┘
+                               │
+                               ▼
+                    ┌─────────────────────┐
+                    │    Next.js Web App  │
+                    │                     │
+                    │  UI + API Routes   │
+                    └──────────┬──────────┘
+                               │
+                 ┌─────────────┴─────────────┐
+                 │                           │
+                 ▼                           ▼
+       ┌─────────────────┐         ┌──────────────────┐
+       │ Authentication  │         │ Grievance Router │
+       │                 │         │                  │
+       │    Supabase     │         │ Category +       │
+       │      Auth       │         │ Authority        │
+       └────────┬────────┘         └────────┬─────────┘
+                │                           │
+                └─────────────┬─────────────┘
+                              ▼
+                    ┌─────────────────────┐
+                    │      Supabase       │
+                    │                     │
+                    │    PostgreSQL DB    │
+                    │                     │
+                    │  Grievances         │
+                    │  Updates            │
+                    │  Notifications      │
+                    │  Evidence           │
+                    │  Appeals            │
+                    │  Assignments        │
+                    └─────────────────────┘
+Tech Stack
+Layer	Technology
+Frontend	Next.js
+Language	TypeScript
+UI	React
+Styling	Tailwind CSS
+Backend	Next.js API Routes
+Authentication	Supabase Auth
+Database	Supabase PostgreSQL
+API Communication	REST / Supabase API
+Deployment	Vercel
+Version Control	Git + GitHub
+
+
+Project Structure
+cpgrams-plus-bwmi-2026/
+│
+├── src/
+│   ├── app/
+│   │   ├── api/
+│   │   │   └── grievances/
+│   │   │       └── route.ts
+│   │   │
+│   │   └── ...
+│   │
+│   ├── lib/
+│   │   ├── grievances/
+│   │   │   └── routing.ts
+│   │   │
+│   │   └── supabase/
+│   │       └── server.ts
+│   │
+│   └── ...
+│
+├── public/
+│
+├── .gitignore
+├── package.json
+├── tsconfig.json
+├── next.config.*
+└── README.md
+
+
+
+Future Improvements
+Potential next-stage improvements include:
+- AI-assisted grievance classification
+- Multilingual grievance submission
+- Voice-based grievance filing
+- Document and image evidence upload
+- Automated duplicate-grievance detection
+- Authority performance analytics
+- SLA/deadline monitoring
+- Escalation workflows
+- Citizen satisfaction feedback
+- Real-time grievance updates
+- Administrative dashboards
+- Advanced grievance analytics
+- Accessibility improvements
+- Mobile-first / PWA support
+Hackathon
+This project was developed for:
+Build What Moves India — BWMI 2026
+Project: CPGRAMS+
+The project focuses on improving the citizen experience around public grievance management through a modern, secure, and user-friendly digital platform.
