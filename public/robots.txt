@@ -1,0 +1,11 @@
+User-agent: *
+Allow: /
+
+# Private/authenticated areas - never index these.
+Disallow: /dashboard
+Disallow: /authority
+Disallow: /grievance
+Disallow: /reset-password
+Disallow: /reset-password-otp
+Disallow: /verify-otp
+Disallow: /api

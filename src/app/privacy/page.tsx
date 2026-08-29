@@ -1,0 +1,4 @@
+import Navbar from "@/components/layout/Navbar";
+import Footer from "@/components/layout/Footer";
+
+export default function PrivacyPage() { return <main className="min-h-screen bg-[#f6f7f4]"><Navbar /><section className="mx-auto max-w-3xl px-5 py-16 sm:px-8"><p className="text-xs font-bold uppercase tracking-[0.18em] text-blue-600">Privacy</p><h1 className="mt-3 text-4xl font-black tracking-tight">Your information stays yours.</h1><div className="mt-8 space-y-5 rounded-3xl border border-slate-200 bg-white p-7 text-sm leading-7 text-slate-600 sm:p-10"><p>This interface is a frontend prototype. It does not send your grievance, store personal information, or connect to a government system.</p><p>In a production version, we would explain what is collected, why it is needed, how long it is retained, and how you can request deletion before you submit anything.</p></div></section><Footer /></main>; }

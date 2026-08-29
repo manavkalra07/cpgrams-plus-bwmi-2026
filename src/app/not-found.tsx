@@ -1,0 +1,3 @@
+import Link from "next/link";
+
+export default function NotFound() { return <main className="flex min-h-screen items-center justify-center bg-[#f6f7f4] px-5 text-center"><div><p className="text-sm font-black uppercase tracking-[0.2em] text-blue-600">404</p><h1 className="mt-3 text-4xl font-black tracking-tight">That page has moved on.</h1><p className="mt-3 text-sm text-slate-500">The route does not exist, but your next step can still be clear.</p><Link href="/" className="mt-7 inline-flex rounded-xl bg-slate-950 px-5 py-3 text-sm font-bold text-white hover:bg-blue-600">Back home</Link></div></main>; }
