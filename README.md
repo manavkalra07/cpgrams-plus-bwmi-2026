@@ -1,232 +1,89 @@
-CPGRAMS+ — Build What Moves India 2026
+# CPGRAMS+
 
-> A modern citizen grievance management platform designed to make grievance submission, routing, tracking, and follow-up simpler and more transparent.
+A citizen-first grievance redressal platform for submitting, routing, tracking, and managing public grievances. Built for the **Build What Moves India (BWMI) 2026** hackathon.
 
-**Hackathon:** Build What Moves India (BWMI) 2026  
-**Project:** CPGRAMS+  
-**Repository:** https://github.com/manavkalra07/cpgrams-plus-bwmi-2026
+## Features
 
----
+- Guided grievance submission with location and grievance details
+- Server-side authority and category routing
+- Unique public grievance IDs
+- Citizen authentication and grievance ownership checks
+- Status timelines, notifications, feedback, appeals, and evidence
+- Search and filtering for submitted grievances
+- Authority dashboards for assignment and resolution workflows
 
-## Overview
+## Tech Stack
 
-CPGRAMS+ is a modernized grievance-management platform inspired by the needs of India's public grievance ecosystem.
+- Next.js 16 and React 19
+- TypeScript
+- Tailwind CSS
+- Supabase Auth and PostgreSQL
+- Supabase REST APIs
 
-The goal is simple:
+## Getting Started
 
-**Make it easier for citizens to submit grievances, reach the appropriate authority, track progress, and stay informed throughout the process.**
+### Prerequisites
 
-Instead of treating grievance submission as a single form submission, CPGRAMS+ focuses on the complete citizen journey — from filing a grievance to tracking its status and managing previously submitted complaints.
+- Node.js 20 or newer
+- npm
+- A Supabase project
 
----
+### Installation
 
-## Problem
+```bash
+git clone https://github.com/manavkalra07/cpgrams-plus-bwmi-2026.git
+cd cpgrams-plus-bwmi-2026
+npm install
+cp .env.example .env.local
+```
 
-Citizens often face several difficulties when submitting and following up on public grievances:
+Set the values in `.env.local`:
 
-- Uncertainty about which authority should receive a grievance
-- Complicated grievance-submission workflows
-- Limited visibility into grievance progress
-- Difficulty finding previously submitted grievances
-- Lack of timely updates and notifications
-- Poor user experience on traditional government-service interfaces
+| Variable | Purpose |
+| --- | --- |
+| `NEXT_PUBLIC_SUPABASE_URL` | Supabase project URL, exposed to browser code |
+| `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` | Supabase publishable/anonymous key |
+| `SUPABASE_SERVICE_ROLE_KEY` | Supabase service-role key; keep this server-side only |
 
-CPGRAMS+ addresses these problems through a simpler and more structured digital experience.
+Apply the SQL migrations in `supabase/migrations/` to your Supabase database in numeric order.
 
----
+Start the development server:
 
-## Solution
+```bash
+npm run dev
+```
 
-CPGRAMS+ provides a centralized interface where citizens can:
+Open `http://localhost:3000`.
 
-1. Create a grievance
-2. Describe the issue in natural language
-3. Provide the relevant location
-4. Get the grievance routed toward an appropriate authority
-5. Submit and receive a unique grievance ID
-6. Track submitted grievances
-7. Search and filter grievances
-8. Receive submission notifications
-9. View grievance status updates
-10. Delete grievances they own when required
+## Scripts
 
----
+```bash
+npm run dev    # Start development server
+npm run lint   # Run ESLint
+npm run build  # Create a production build
+npm start      # Serve a production build
+```
 
-## Key Features
+## Project Structure
 
-### 1. Grievance Submission
+```text
+src/app/       Next.js pages and API routes
+src/components Reusable UI components
+src/lib/       Supabase and grievance business logic
+public/        Static assets
+supabase/      Database migrations
+```
 
-Citizens can submit grievances through a structured interface containing:
+## Security
 
-- Grievance description
-- Location
-- Additional draft/context information
-- Recommended authority
+- Never commit `.env`, API keys, service-role keys, or private credentials.
+- Use the Supabase service-role key only in server-side environment variables.
+- Review `supabase/migrations/` before changing database policies.
 
-Every grievance receives a unique public-facing grievance ID.
+## Contributing
 
-Example:
+Issues and pull requests are welcome. Please keep credentials, personal information, and unrelated test data out of contributions.
 
-text
-CPG-2026-12345
+## License
 
-2. Smart Authority Routing
-CPGRAMS+ contains a server-side routing system that maps grievance information to an appropriate authority and category.
-The system supports:
-- Automatic rule-based routing
-- Authority selection from a controlled list
-- Category assignment
-- Authority validation on the server
-This prevents arbitrary client-side authority values from being directly stored.
-3. Grievance Tracking
-Citizens can view their previously submitted grievances and monitor their current status.
-Each grievance maintains information such as:
-- Grievance ID
-- Description
-- Category
-- Authority
-- Location
-- Status
-- Creation date
-- Updates
-4. Search & Filtering
-Users can quickly find grievances using:
-- Grievance ID
-- Description
-- Category
-- Authority
-- Status
-This becomes especially useful when a citizen has multiple active or historical grievances.
-5. Notifications
-After successful grievance submission, CPGRAMS+ creates a notification informing the citizen that their grievance has been submitted.
-The system is designed around event-based grievance updates so that additional notification types can be added later.
-6. Grievance Updates
-A grievance can maintain a timeline of status updates.
-For example:
-Submitted
-    ↓
-Under Review
-    ↓
-Assigned
-    ↓
-In Progress
-    ↓
-Resolved
-This creates a clearer record of the grievance lifecycle.
-7. Secure User Ownership
-Authenticated users can access their own grievances.
-The API verifies the logged-in user before:
-- Creating grievances
-- Fetching grievances
-- Deleting grievances
-Deletion also verifies ownership on the server before removing the grievance.
-8. Delete Grievance
-Users can delete their own grievances.
-Associated dependent records such as:
-- Evidence
-- Updates
-- Appeals
-- Assignments
-- Notifications
-are handled before deleting the main grievance record.
-Architecture
-                    ┌─────────────────────┐
-                    │      Citizen        │
-                    └──────────┬──────────┘
-                               │
-                               ▼
-                    ┌─────────────────────┐
-                    │    Next.js Web App  │
-                    │                     │
-                    │  UI + API Routes   │
-                    └──────────┬──────────┘
-                               │
-                 ┌─────────────┴─────────────┐
-                 │                           │
-                 ▼                           ▼
-       ┌─────────────────┐         ┌──────────────────┐
-       │ Authentication  │         │ Grievance Router │
-       │                 │         │                  │
-       │    Supabase     │         │ Category +       │
-       │      Auth       │         │ Authority        │
-       └────────┬────────┘         └────────┬─────────┘
-                │                           │
-                └─────────────┬─────────────┘
-                              ▼
-                    ┌─────────────────────┐
-                    │      Supabase       │
-                    │                     │
-                    │    PostgreSQL DB    │
-                    │                     │
-                    │  Grievances         │
-                    │  Updates            │
-                    │  Notifications      │
-                    │  Evidence           │
-                    │  Appeals            │
-                    │  Assignments        │
-                    └─────────────────────┘
-Tech Stack
-Layer	Technology
-Frontend	Next.js
-Language	TypeScript
-UI	React
-Styling	Tailwind CSS
-Backend	Next.js API Routes
-Authentication	Supabase Auth
-Database	Supabase PostgreSQL
-API Communication	REST / Supabase API
-Deployment	Vercel
-Version Control	Git + GitHub
-
-
-Project Structure
-cpgrams-plus-bwmi-2026/
-│
-├── src/
-│   ├── app/
-│   │   ├── api/
-│   │   │   └── grievances/
-│   │   │       └── route.ts
-│   │   │
-│   │   └── ...
-│   │
-│   ├── lib/
-│   │   ├── grievances/
-│   │   │   └── routing.ts
-│   │   │
-│   │   └── supabase/
-│   │       └── server.ts
-│   │
-│   └── ...
-│
-├── public/
-│
-├── .gitignore
-├── package.json
-├── tsconfig.json
-├── next.config.*
-└── README.md
-
-
-
-Future Improvements
-Potential next-stage improvements include:
-- AI-assisted grievance classification
-- Multilingual grievance submission
-- Voice-based grievance filing
-- Document and image evidence upload
-- Automated duplicate-grievance detection
-- Authority performance analytics
-- SLA/deadline monitoring
-- Escalation workflows
-- Citizen satisfaction feedback
-- Real-time grievance updates
-- Administrative dashboards
-- Advanced grievance analytics
-- Accessibility improvements
-- Mobile-first / PWA support
-Hackathon
-This project was developed for:
-Build What Moves India — BWMI 2026
-Project: CPGRAMS+
-The project focuses on improving the citizen experience around public grievance management through a modern, secure, and user-friendly digital platform.
+No license has been specified for this repository.
